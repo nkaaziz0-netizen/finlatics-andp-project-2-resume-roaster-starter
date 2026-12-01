@@ -25,10 +25,23 @@ function App() {
         body: JSON.stringify({ resumeText: resume }),
       })
 
-      const data = await response.json()
+      const text = await response.text()
+      let data = null
+
+      if (text) {
+        try {
+          data = JSON.parse(text)
+        } catch {
+          throw new Error('The server returned an invalid response. Make sure the API server is running.')
+        }
+      }
 
       if (!response.ok) {
-        throw new Error(data.error || 'Groq could not analyse this resume.')
+        throw new Error(data?.error || `Request failed (${response.status}).`)
+      }
+
+      if (!data?.roast) {
+        throw new Error('The server returned no roast.')
       }
 
       setResult({ roast: data.roast, model: data.model })
